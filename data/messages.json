@@ -1,0 +1,40 @@
+{
+  "messages": [
+    {
+      "id": "msg-001",
+      "phone": "573202086131",
+      "message": "Buenas noches",
+      "sent": true
+    },
+    {
+      "id": "msg-002",
+      "phone": "573003175513",
+      "message": "Hola ma",
+      "sent": true
+    },
+    {
+      "id": "msg-003",
+      "phone": "573003175513",
+      "message": "Hola ma1",
+      "sent": false
+    },
+    {
+      "id": "msg-004",
+      "phone": "573003175513",
+      "message": "Hola ma2",
+      "sent": false
+    },
+    {
+      "id": "msg-005",
+      "phone": "573003175513",
+      "message": "Hola ma3",
+      "sent": false
+    },
+    {
+      "id": "msg-006",
+      "phone": "573003175513",
+      "message": "Hola ma4",
+      "sent": false
+    }
+  ]
+}

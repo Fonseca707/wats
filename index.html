@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WhatsApp Menss</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <section class="hero-card">
+      <p class="eyebrow">Argos / WhatsApp</p>
+      <h1>Cola operativa con backend y envio sobre WhatsApp Web.</h1>
+      <p class="lede">
+        La app lee pendientes desde tu backend, carga el siguiente registro
+        util y deja el envio confirmado sobre WhatsApp Web con apoyo de la
+        extension local.
+      </p>
+    </section>
+
+    <section class="workspace-card">
+      <form id="whatsapp-form" class="tool-form" novalidate>
+        <section class="sheet-card">
+          <div class="sheet-card-head">
+            <div>
+              <p class="result-label">Fuente de datos</p>
+              <h2>Backend API</h2>
+            </div>
+            <span id="backend-status" class="status-badge">Sin conectar</span>
+          </div>
+
+          <label class="field">
+            <span>URL base del backend</span>
+            <input
+              id="backend-url"
+              name="backend-url"
+              type="url"
+              autocomplete="off"
+              placeholder="http://localhost:3000/api"
+            >
+            <small>La app usa `GET /messages`, `GET /messages/next` y `POST /messages/:id/status`.</small>
+          </label>
+
+          <div class="sheet-actions">
+            <button type="button" id="backend-sync" class="secondary-btn">Sincronizar ahora</button>
+            <button type="button" id="backend-clear" class="ghost-btn">Quitar fuente</button>
+          </div>
+
+          <div class="sheet-meta">
+            <p id="backend-source" class="sheet-meta-line">Fuente actual: ninguna</p>
+            <p id="backend-last-sync" class="sheet-meta-line">Ultima sincronizacion: pendiente</p>
+            <p id="backend-next-preview" class="sheet-meta-line">Siguiente registro: aun no cargado</p>
+            <p id="backend-sync-window" class="sheet-meta-line">Polling automatico: aleatorio entre 20s y 40s</p>
+          </div>
+
+          <section class="queue-panel">
+            <div class="queue-head">
+              <p class="result-label">Pendientes</p>
+              <span id="queue-count" class="status-badge">0</span>
+            </div>
+            <ul id="queue-list" class="queue-list">
+              <li class="queue-empty">Sin datos cargados todavia.</li>
+            </ul>
+          </section>
+        </section>
+
+        <label class="field">
+          <span>Numero con codigo de pais</span>
+          <input
+            id="phone"
+            name="phone"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            placeholder="573001234567"
+            required
+          >
+          <small>Ejemplo: 57 para Colombia, sin signos ni separadores.</small>
+        </label>
+
+        <label class="field">
+          <span>Mensaje</span>
+          <textarea
+            id="message"
+            name="message"
+            rows="5"
+            placeholder="Hola, te escribo desde..."
+          ></textarea>
+        </label>
+
+        <div class="actions">
+          <button type="submit" class="primary-btn">Enviar siguiente</button>
+          <button type="button" id="load-next" class="secondary-btn">Cargar siguiente</button>
+          <button type="button" id="copy-link" class="secondary-btn">Copiar enlace</button>
+          <button type="reset" class="ghost-btn">Limpiar</button>
+        </div>
+      </form>
+
+      <section class="result-panel" aria-live="polite">
+        <div class="result-head">
+          <p class="result-label">Enlace generado</p>
+          <span id="status-badge" class="status-badge">Esperando datos</span>
+        </div>
+        <p id="mode-preview" class="mode-preview">Modo actual: web.whatsapp.com/send</p>
+        <code id="link-preview" class="link-preview">https://web.whatsapp.com/send?phone=</code>
+        <p id="feedback" class="feedback">
+          El enlace se actualizara automaticamente cuando escribas un numero valido.
+        </p>
+        <p class="manual-note">
+          El flujo queda fijo sobre WhatsApp Web. La extension local puede pulsar `Enviar` despues de tu confirmacion.
+        </p>
+      </section>
+    </section>
+  </main>
+  <script>
+    // Auto clic en "Enviar siguiente" cada X segundos (configurable)
+    (function autoClickEnviarSiguiente() {
+      const INTERVALO_BASE = 15000;      // 10 segundos
+      const INTERVALO_VARIACION = 3000;  // ± hasta 3 segundos (para que no sea tan robótico)
+
+      function intentarEnviar() {
+        const boton = document.querySelector('#whatsapp-form button[type="submit"].primary-btn');
+        if (!boton) {
+          console.log("No se encontró el botón Enviar siguiente");
+          return;
+        }
+
+        if (boton.disabled) {
+          console.log(new Date().toLocaleTimeString(), "Botón deshabilitado → se espera");
+        } else {
+          console.log(new Date().toLocaleTimeString(), "Auto clic → Enviar siguiente");
+          boton.click();
+        }
+
+        // Siguiente intento en un tiempo aleatorio para parecer más natural
+        const tiempo = INTERVALO_BASE + (Math.random() * INTERVALO_VARIACION * 2 - INTERVALO_VARIACION);
+        setTimeout(intentarEnviar, tiempo);
+      }
+
+      // Iniciar después de que la página esté mínimamente lista
+      setTimeout(() => {
+        console.log("Auto-envío permanente activado → cada ~10 segundos");
+        intentarEnviar();
+      }, 2500); // pequeña espera inicial para que el DOM y app.js se asienten
+
+    })();
+  </script>
+  <script src="app.js"></script>
+</body>
+</html>

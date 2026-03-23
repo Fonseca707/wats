@@ -1,0 +1,23 @@
+{
+  "manifest_version": 3,
+  "name": "Argos WhatsApp Sender",
+  "version": "0.1.0",
+  "description": "Completa el envio en WhatsApp Web cuando Argos abre un chat con confirmacion explicita.",
+  "permissions": [
+    "tabs"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
